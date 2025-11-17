@@ -16,7 +16,7 @@ const dummyData = {
             title: 'Valencia GP', 
             status: 'live', 
             leaderboard: ['Rider1 - 1st', 'Rider2 - 2nd'],
-            streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
+            streamUrl: 'https://www.youtube.com/live/QA1e_I1wljk?si=SrokVLobCHFTuOuu'
         }
     ],
     schedule: [
@@ -25,9 +25,16 @@ const dummyData = {
     ],
     highlights: [
         { 
-            title: 'MotoGP Highlight', 
+            title: 'MotoGP Race Highlight Valencia 2025', 
             thumbnail: 'data:image/svg+xml;base64,...', 
-            description: 'Best moments from the race.' 
+            description: 'Best moments from the race.',
+            videoUrl: 'https://youtu.be/XJb9QbErx3k?si=FKE-UFZ_ZBriI6Wu'
+        },
+        { 
+            title: 'MotoGP Race Highlight Malaysia 2025', 
+            thumbnail: 'data:image/svg+xml;base64,...', 
+            description: 'Best moments from the race.',
+            videoUrl: 'https://youtu.be/rUnQFEOcw9w?si=LXURQkLRvKRIS8vK'
         }
     ],
     teams: [
@@ -37,6 +44,20 @@ const dummyData = {
             number: 46, 
             nationality: 'Italy', 
             photo: 'data:image/svg+xml;base64,...' 
+        },
+        { 
+            name: 'Ducati', 
+            driver: 'Marc Márquez', 
+            number: 46, 
+            nationality: 'Spain', 
+            photo: 'd' 
+        },
+        { 
+            name: 'Ducati', 
+            driver: 'Francesco Bagnaia', 
+            number: 46, 
+            nationality: 'Italy', 
+            photo:'img/peco.jpg'
         }
     ]
 };
@@ -54,6 +75,8 @@ async function loadData() {
         return dummyData;
     }
 }
+
+
 
 /* ============================================================
    PAGE NAVIGATION
@@ -166,8 +189,88 @@ const videoPlayer = document.getElementById("video-player");
 
 async function openStream(url) {
     showPage("player");
+
+    // DETEKSI LINK YOUTUBE
+    if (url.includes("youtube.com") || url.includes("youtu.be")) {
+        playYouTube(url);
+        return;
+    }
+
+    // Kalau bukan YouTube → pakai HLS multi-bypass
     showToast("Mencoba memuat stream...");
     await playStreamSmart(url);
+}
+
+function openHighlight(title) {
+    const data = dummyData.highlights.find(h => h.title === title);
+
+    if (!data) {
+        alert("Highlight tidak ditemukan!");
+        return;
+    }
+
+    if (!data.videoUrl) {
+        alert("Video belum diset untuk highlight ini.");
+        return;
+    }
+
+    // Ambil ID YouTube
+    const videoId = getYouTubeID(data.videoUrl);
+
+    // Tampilkan halaman player
+    showPage("player");
+
+    // Isi player dengan YouTube iframe
+    document.getElementById("player").innerHTML = `
+        <h2 class="section__title">${data.title}</h2>
+        <iframe width="100%" height="500"
+            src="https://www.youtube.com/embed/${videoId}?autoplay=1"
+            frameborder="0"
+            allow="autoplay; encrypted-media"
+            allowfullscreen>
+        </iframe>
+    `;
+}
+
+
+function playYouTube(url) {
+    const videoId = getYouTubeID(url);
+    if (!videoId) {
+        alert("URL YouTube tidak valid!");
+        return;
+    }
+
+    document.getElementById("player").innerHTML = `
+        <h2 class="section__title">Live Stream (YouTube)</h2>
+        <iframe width="100%" height="500"
+            src="https://www.youtube.com/embed/${videoId}?autoplay=1"
+            frameborder="0"
+            allow="autoplay; encrypted-media"
+            allowfullscreen>
+        </iframe>
+    `;
+}
+
+
+function getYouTubeID(url) {
+    const regex = /(?:youtube\.com\/(?:.*v=|live\/)|youtu\.be\/)([^?&]+)/;
+    const match = url.match(regex);
+    return match ? match[1] : null;
+}
+
+function playYouTube(url) {
+    const videoId = getYouTubeID(url);
+    if (!videoId) return alert("URL YouTube tidak valid!");
+
+    document.getElementById("player").innerHTML = `
+        <h2 class="section__title">Live Stream (YouTube)</h2>
+        <iframe width="100%" height="500"
+            src="https://www.youtube.com/embed/${videoId}?autoplay=1"
+            frameborder="0"
+            allow="autoplay; encrypted-media"
+            allowfullscreen>
+        </iframe>
+    `;
 }
 
 async function playStreamSmart(url) {
@@ -266,7 +369,7 @@ const proxyURL = "https://Tongkrongan balap.com/proxy.php?url=";
 // ==========================================
 // 2. LINK STREAM YANG MAU DIPUTAR
 // ==========================================
-const streamURL = "https://cph-msl.akamaized.net/hls/live/2000341/test/master.m3u8";
+const streamURL = "https://www.youtube.com/live/QA1e_I1wljk?si=SrokVLobCHFTuOuu";
 
 const video = document.getElementById("videoPlayer");
 
